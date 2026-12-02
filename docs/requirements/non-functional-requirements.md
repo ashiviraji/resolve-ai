@@ -11,6 +11,7 @@
 
 ## 2. Performance Requirements
 
+
 | ID | Requirement |
 |---|---|
 | NFR-PERF-001 | Core REST APIs shall target a p95 response time below 500 ms under a defined test workload. |
