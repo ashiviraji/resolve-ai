@@ -17,6 +17,10 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler
@@ -71,6 +75,62 @@ public class GlobalExceptionHandler
 
         return ResponseEntity
                 .status(errorCode.getStatus())
+                .body(response);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleTypeMismatch(
+            TypeMismatchException exception,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        ErrorCode errorCode = ErrorCode.BAD_REQUEST;
+
+        String message = "Invalid request parameter";
+
+        if (exception instanceof MethodArgumentTypeMismatchException mismatch) {
+
+            message = String.format(
+                    "Invalid value for parameter '%s'",
+                    mismatch.getName()
+            );
+        }
+
+        ErrorResponse response = buildErrorResponse(
+                errorCode,
+                message,
+                request.getDescription(false)
+                        .replaceFirst("^uri=", ""),
+                null
+        );
+
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .headers(headers)
+                .body(response);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException exception,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request) {
+
+        ErrorCode errorCode = ErrorCode.BAD_REQUEST;
+
+        ErrorResponse response = buildErrorResponse(
+                errorCode,
+                "Request body is missing or contains invalid JSON or field values",
+                request.getDescription(false)
+                        .replaceFirst("^uri=", ""),
+                null
+        );
+
+        return ResponseEntity
+                .status(errorCode.getStatus())
+                .headers(headers)
                 .body(response);
     }
 
