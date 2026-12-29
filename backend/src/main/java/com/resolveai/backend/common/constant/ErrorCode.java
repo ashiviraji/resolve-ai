@@ -2,6 +2,7 @@ package com.resolveai.backend.common.constant;
 
 import org.springframework.http.HttpStatus;
 
+
 public enum ErrorCode {
 
     VALIDATION_ERROR(
@@ -33,6 +34,10 @@ public enum ErrorCode {
             HttpStatus.CONFLICT,
             "Resource already exists or conflicts"
     ),
+    DUPLICATE_TENANT_SLUG(
+            HttpStatus.CONFLICT,
+            "Tenant slug already exists"
+    ),
 
     INTERNAL_SERVER_ERROR(
             HttpStatus.INTERNAL_SERVER_ERROR,
@@ -43,6 +48,8 @@ public enum ErrorCode {
             HttpStatus.SERVICE_UNAVAILABLE,
             "Service is temporarily unavailable"
     );
+
+
 
     private final HttpStatus status;
     private final String message;
